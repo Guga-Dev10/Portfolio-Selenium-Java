@@ -1,49 +1,73 @@
-# Portfólio de Automação de Testes - Selenium & Java
+# 🚀 Portfólio de Automação de Testes — Java
 
-Repositório dedicado à construção e consolidação de conhecimentos práticos em Quality Assurance, com foco em automação de testes web e verificação de sistemas.
+Monorepo Maven com meus estudos práticos de Quality Assurance em Java: testes de API, automação web, BDD, mobile e testes unitários, cada contexto isolado em um módulo próprio.
 
 ## 🎯 Objetivo
-Demonstrar a aplicação prática de frameworks de automação utilizando padrões de projeto estruturais e boas práticas de Engenharia de Software, criando uma base sólida para integrações futuras com outras ferramentas e ecossistemas de testes.
-
-## 🏗️ Arquitetura (Monorepo)
-Este repositório adota a arquitetura de Monorepo, estruturado em múltiplos módulos para isolar diferentes contextos de estudo e garantir a integridade das dependências:
-
-- **`selenium-puro/`**: Módulo dedicado a testes utilizando o ecossistema nativo do Selenium WebDriver com JUnit, focado em interações diretas e padrões como *Page Objects*.
-- **`selenium-cucumber/`**: Módulo dedicado à implementação de testes guiados por comportamento (BDD) utilizando Cucumber, aproximando a área técnica da área de negócios através da escrita de cenários em Gherkin.
+Demonstrar a aplicação de frameworks de automação com boas práticas de engenharia de software (requisições reutilizáveis, serialização com *records*, testes *data-driven*, validação de contrato e de SLA) e servir de base para integrar novas ferramentas ao longo do tempo.
 
 ## 🛠️ Stack Tecnológica
-- **Linguagem:** Java
-- **Core de Automação:** Selenium WebDriver
-- **Framework BDD:** Cucumber
-- **Orquestração de Testes:** JUnit
-- **Gerenciamento e Build:** Maven
+| Área | Ferramentas |
+|---|---|
+| Linguagem / Build | Java 21, Apache Maven (multi-module pai-filho) |
+| Testes de API | REST Assured 5.5, Jackson, JSON Schema Validator |
+| Web | Selenium WebDriver 4.23 |
+| BDD | Cucumber 7.18 + JUnit Platform Suite |
+| Mobile | Appium Java Client 9.2 |
+| Unitários / Mocks | JUnit 5.11, Mockito 5.12 |
+| Relatórios | Allure Report 2.28 (Allure JUnit5 + Allure Maven Plugin) |
 
-# 🚀 Portfólio de Automação de Testes e Engenharia de Qualidade (QA)
+## 📁 Módulos e Status
 
-Bem-vindo ao meu repositório de portfólio em **Java e Automação de Testes**. Este projeto é estruturado em formato **Monorepo**, contemplando soluções completas para validação de APIs, interfaces web, testes unitários, testes parametrizados e relatórios gerenciais avançados.
+| Módulo | Conteúdo | Status |
+|---|---|:---:|
+| [`api-rest-assured/`](api-rest-assured) | Testes da API pública [JSONPlaceholder](https://jsonplaceholder.typicode.com) | ✅ Implementado |
+| [`selenium-puro/`](selenium-puro) | Selenium WebDriver + JUnit 5 | 🟡 Primeiro teste |
+| [`selenium-cucumber/`](selenium-cucumber) | BDD com Cucumber e Gherkin | ⏳ Dependências configuradas |
+| [`mobile-appium/`](mobile-appium) | Automação mobile com Appium | ⏳ Dependências configuradas |
+| [`unit-tests-mockito/`](unit-tests-mockito) | Testes unitários isolados com Mockito | ⏳ Dependências configuradas |
 
----
+### 🔌 api-rest-assured
+- **`UsuarioApiTest`**: `RequestSpecification` reutilizável e cenários de `GET /users`, `GET /users/{id}` e `POST /users`, com payloads estáticos e dinâmicos (timestamp), extração da resposta com `jsonPath()`, cenário negativo (404 com corpo vazio) e validação dos tipos de dados.
+  - O teste `deveRetornarFalhaAoBuscarUsuarioInexistente` **falha de propósito**, para mostrar como uma falha aparece no relatório do Allure.
+- **`UsuarioAvancadoTest`**:
+  - serialização e deserialização com o *record* `models.User` (Jackson);
+  - validação de **SLA** (tempo de resposta < 2000 ms);
+  - teste **parametrizado** com `@CsvSource` (vários IDs e usernames);
+  - **teste de contrato** com JSON Schema (`src/test/resources/user-schema.json`).
 
-## 🛠️ Tecnologias e Ecossistema Utilizados
+### 🌐 selenium-puro
+- **`PrimeiroTesteSelenium`**: abre o Chrome (o driver é gerenciado pelo Selenium Manager), acessa o Google e valida o título da página.
 
-* **Linguagem:** Java (JDK 21+)
-* **Gerenciamento de Dependências e Build:** Apache Maven (Arquitetura Multi-module / Pai-Filho)
-* **Testes de API:** REST Assured, Jackson (Deserialização de Objetos/Records)
-* **Testes de Interface / Web:** Selenium WebDriver, Cucumber (BDD)
-* **Testes Unitários e Mocking:** JUnit 5, Mockito
-* **Relatórios e Métricas:** Allure Report (Allure JUnit5 / Maven Plugin)
-* **Controle de Qualidade de Código & Padrões:** Arquitetura Limpa, Testes Data-Driven e Validação de SLAs de Resposta.
+## ▶️ Como Executar
 
----
+**Pré-requisitos:** JDK 21+, Maven 3.9+ e Google Chrome (para os testes web).
 
-## 📁 Estrutura do Repositório (Monorepo)
+```bash
+# Rodar todos os módulos
+mvn clean test
 
+# Rodar só os testes de API
+mvn clean test -pl api-rest-assured
+
+# Gerar e abrir o relatório Allure dos testes de API
+mvn -pl api-rest-assured allure:serve
+```
+
+## 📁 Estrutura
 ```text
 Portfolio-Selenium-Java/
-├── api-rest-assured/       # Automação de APIs REST, contratos e SLAs
-├── mobile-appium/          # Automação mobile (Appium)
-├── selenium-cucumber/      # Testes end-to-end com BDD e Cucumber
-├── selenium-puro/          # Automação web tradicional (Page Object Model)
-└── unit-tests-mockito/     # Testes unitários isolados com Mockito
+├── pom.xml                 # POM pai (Java 21, lista de módulos)
+├── api-rest-assured/       # Testes de API, contrato e SLA + Allure
+│   └── src/test/
+│       ├── java/models/User.java
+│       ├── java/tests/UsuarioApiTest.java
+│       ├── java/tests/UsuarioAvancadoTest.java
+│       └── resources/user-schema.json
+├── selenium-puro/          # Automação web com Selenium + JUnit 5
+├── selenium-cucumber/      # BDD com Cucumber (em construção)
+├── mobile-appium/          # Automação mobile (em construção)
+└── unit-tests-mockito/     # Testes unitários com Mockito (em construção)
+```
 
+---
 *Desenvolvido e mantido por Gustavo Pereira de Moraes Souza.*
